@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>菠萝农场 · 杂交保底判断</title>
+<meta name="claude:search" content="逆水寒手游菠萝农场的杂交保底判断工具。设置两个作物的果实、果皮、挂饰词条，页面判断是否四真词条齐全，列出保底可能结果和升级提示，并记录精油杂交的保底次数。词条用游戏里的彩色胶囊样式显示。">
+<style>
+:root{--bg:#e8edf2;--card:#fff;--tx:#23303d;--mu:#6b7886;--bd:#d3dbe3;--ac:#c58a12;--warn:#b5432c;--fk:#eef1f4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#24303c;--card:#2e3b49;--tx:#e8eef4;--mu:#9fb0c0;--bd:#41505f;--ac:#f0c050;--warn:#f39a80;--fk:#3a4856;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#24303c;--card:#2e3b49;--tx:#e8eef4;--mu:#9fb0c0;--bd:#41505f;--ac:#f0c050;--warn:#f39a80;--fk:#3a4856;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 "PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif}
+main{max-width:780px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 10px}
+h2{font-size:17px;margin:0 0 6px}
+.tip{border-left:4px solid var(--ac);background:var(--card);padding:8px 12px;border-radius:6px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 14px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:7px 0}
+.row>b{width:52px;font-size:13px;color:var(--mu);font-weight:600}
+select,input{font:inherit;font-size:14px;padding:4px 6px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);max-width:110px}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:1px 13px;border-radius:999px;border:2px solid;color:#2f2a26;font-size:14px;white-space:nowrap;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
+.fake{background:var(--fk);border:2px dashed var(--bd);color:var(--mu);box-shadow:none}
+.c-blue{background:linear-gradient(100deg,#e9f4fc,#c7e1f6);border-color:#9db5c8}
+.c-purple{background:linear-gradient(100deg,#efdffc,#c9adf4);border-color:#a68ccf}
+.c-gold{background:linear-gradient(100deg,#faf1c8,#eed68c);border-color:#c2a95a}
+.c-rainbow{background:linear-gradient(100deg,#fcdce3,#faf3cf 40%,#e4f4dc 70%,#cdeedf);border-color:#c3b49f}
+.c-bpr{background:linear-gradient(100deg,#d3ebff,#9fc8ff 30%,#cfb2ff 60%,#f6c9ef 85%,#f3eef7);border-color:#8f9fcf}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+button{font:inherit;font-weight:600;padding:9px 22px;border-radius:999px;border:0;cursor:pointer;background:var(--ac);color:#fff}
+button.ghost{background:transparent;border:1px solid var(--bd);color:var(--tx)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.main-btn{display:block;width:100%;margin:12px 0;font-size:17px;padding:12px}
+.warn{color:var(--warn);font-weight:600}
+.big{font-size:30px;font-weight:700;color:var(--ac);margin:0 4px}
+ul{padding-left:20px;margin:4px 0}
+.mu{color:var(--mu);font-size:13px}
+.tip p{margin:2px 0}
+.strip{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;margin:8px 0 2px;border-radius:10px;background:linear-gradient(90deg,rgba(60,90,120,.06),rgba(60,90,120,.16) 50%,rgba(60,90,120,.06))}
+.strip>.lb{font-size:13px;color:var(--mu);font-weight:600;margin-right:2px}
+.strip .pill{font-size:13px;padding:1px 10px}
+.strip .note{font-size:12px;color:var(--mu);margin-left:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>🍍 菠萝农场 · 杂交保底判断</h1>
+<div class="tip">
+<p><b>刷保底须知：</b>两个果实加起来的情况下，果实、果皮、挂饰一、挂饰二都有词条，且没有经典、异色、球、果券的，不然不好判断是否保底。记得加<b>精油</b>。</p>
+<p><b>保底机制：</b>每次杂交遵循上述原则的情况下，十次杂交没出四词条（不含重量和异形果），第十一次必定保底。</p>
+</div>
+<div class="card" id="cnt"></div>
+<div class="grid" style="margin-top:12px"><div class="card" id="cA"></div><div class="card" id="cB"></div></div>
+<button class="main-btn" id="go">杂交</button>
+<div id="res"></div>
+</main>
+<script>
+const SLOTS=[['fruit','果实','m'],['peel','果皮','m'],['p1','挂饰一','p'],['p2','挂饰二','p']];
+const COLORS={blue:'蓝色',purple:'紫色',gold:'金色',rainbow:'彩色',bpr:'蓝紫彩'};
+// t:0 假词条  1 因子  2 自定义  3 版本限定
+const BASE={m:[['经典',0],['异色',0],['材质因子',1],['自定义',2]],p:[['球',0],['挂饰因子',1],['自定义',2]]};
+const cfg=()=>window.VERSION_CFG||{options:{m:[],p:[]},chains:[]};
+const opts=k=>BASE[k].map(([n,t])=>({n,t})).concat(cfg().options[k].map(o=>({n:o.name,t:o.fake?0:3,c:o.color})));
+const fakes=()=>[...new Set(['m','p'].flatMap(k=>opts(k).filter(o=>o.t===0).map(o=>o.n)))].join(' / ');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY='bl_farm_pity_v1';
+let st,rec={count:0,hist:[]},last=null;
+function blank(){const o={odd:'无',w:'无'};SLOTS.forEach(([s,,k])=>o[s]={sel:opts(k)[0].n,c:'blue',name:''});return o}
+function load(){try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&typeof r.count==='number')rec=r}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(rec))}catch(e){}}
+function val(w,s,k){const v=st[w][s],o=opts(k).find(x=>x.n===v.sel)||opts(k)[0];
+ if(o.t===0)return{real:0,label:o.n};
+ if(o.t===3)return{real:1,label:o.n,c:o.c};
+ if(o.t===2&&v.name.trim())return{real:1,label:v.name.trim(),c:v.c};
+ // 因子简写成三个字（A材质 / B挂饰），颜色由胶囊底色体现
+ return{real:1,label:w+(k==='m'?'材质':'挂饰'),c:v.c}}
+// 异形果小图标：仿游戏里的菠萝（叶冠 + 菱格果身）
+const PINE='<svg width="15" height="17" viewBox="0 0 20 24" aria-hidden="true" style="flex:none"><g fill="#3a2e2a"><path d="M10 1c1.2 2 1.2 4 0 6-1.2-2-1.2-4 0-6zM4 3c2.4.4 4 2 4.6 4.4C6.2 7 4.6 5.4 4 3zm12 0c-.6 2.4-2.2 4-4.6 4.4C12 5 13.6 3.4 16 3zM1.5 7.5c2.2-.6 4.2.2 5.4 2-2.2.6-4.2-.2-5.4-2zm17 0c-1.2 1.8-3.2 2.6-5.4 2 1.2-1.8 3.2-2.6 5.4-2z"/><ellipse cx="10" cy="16" rx="6.5" ry="7"/></g><path d="M5 12l9 9M8 10l8 8M4 16l5 5M15 11l-10 10M12 10l-8 8M16 15l-5 6" stroke="#f5ecd8" stroke-width="1.1" fill="none"/></svg>';
+const xpill=n=>`<span class="pill ${n==='大型'?'c-gold':'c-rainbow'}">${n==='异形果'?PINE:''}${n}</span>`;
+const pill=(e,k)=>`<span class="pill ${e.real?'c-'+e.c:'fake'}">${k==='m'?'✤':'✦'} ${esc(e.label)}</span>`;
+const sel=(w,s,f,list,cur)=>`<select data-w="${w}" data-s="${s}" data-f="${f}">${list.map(([v,t])=>`<option value="${v}"${v===cur?' selected':''}>${t}</option>`).join('')}</select>`;
+function renderCrop(w){let h=`<h2>作物 ${w}</h2>`;
+ SLOTS.forEach(([s,n,k])=>{const v=st[w][s],o=opts(k).find(x=>x.n===v.sel)||opts(k)[0];
+  h+=`<div class="row"><b>${n}</b>`+sel(w,s,'sel',opts(k).map(x=>[x.n,x.n]),v.sel);
+  if(o.t===2)h+=`<input data-w="${w}" data-s="${s}" data-f="name" placeholder="词条名" value="${esc(v.name)}">`;
+  if(o.t===1||o.t===2)h+=sel(w,s,'c',Object.entries(COLORS),v.c);
+  h+='</div>'});
+ h+=`<div class="row"><b>异形果</b>${sel(w,'odd','',[['无','无'],['有','有']],st[w].odd)}</div>`;
+ h+=`<div class="row"><b>重量</b>${sel(w,'w','',[['无','普通'],['大型','大型'],['巨大化','巨大化']],st[w].w)}</div>`;
+ // 总结：按游戏里的顺序一字排开（果实、果皮、挂饰一、挂饰二、重量、异形果）
+ h+=`<div class="strip"><span class="lb">词条</span>${SLOTS.map(([s,,k])=>pill(val(w,s,k),k)).join('')}${st[w].w!=='无'?xpill(st[w].w):''}${st[w].odd==='有'?xpill('异形果'):''}</div>`;
+ document.getElementById('c'+w).innerHTML=h}
+function renderCnt(){const n=rec.count;
+ let h=n>=10?`<div>已连续<span class="big">${n}</span>次没出 · <span class="warn">这一次必出保底</span></div>`
+ :`<div>已连续<span class="big">${n}</span>次没出四词条，再没出 ${10-n} 次后，下一次必出保底</div>`;
+ if(rec.hist.length)h+='<div class="mu">本轮记录：</div><ul class="mu">'+rec.hist.map((x,i)=>`<li>第${i+1}次没出：${esc(x)}</li>`).join('')+'</ul>';
+ document.getElementById('cnt').innerHTML=h}
+function hybrid(){const out=document.getElementById('res'),miss=[],rows=[],ups=[];
+ SLOTS.forEach(([s,n,k])=>{const a=val('A',s,k),b=val('B',s,k),u=[];
+  [a,b].filter(e=>e.real).forEach(e=>{if(!u.some(x=>x.label===e.label))u.push(e)});
+  if(!u.length){miss.push(n);return}
+  rows.push([n,u.map(e=>({...e,k})),k]);
+  cfg().chains.forEach(ch=>{for(let i=0;i<ch.length-1;i++){
+   if(u.some(e=>e.label===ch[i]))ups.push(`${n}：${ch[i]} 有概率升级为 ${ch[i+1]}`+(a.label===ch[i]&&b.label===ch[i]?'（两边同位置都有，概率更高）':''));
+   if(u.some(e=>e.label===ch[i])&&u.some(e=>e.label===ch[i+1]))ups.push(`${n}：${ch[i]} 有概率顶掉 ${ch[i+1]}`)}})});
+ if(miss.length){last=null;out.innerHTML=`<div class="card"><p class="warn">${miss.join('、')}两边都是假词条（${esc(fakes())}）。</p><p>刷保底需要四个位置都有真词条，否则出了三词条也分不清是不是保底。请换一个作物补上这些位置。</p></div>`;return}
+ let combos=[[]];rows.forEach(([,u])=>{combos=combos.flatMap(c=>u.map(e=>c.concat(e)))});
+ const ws=[...new Set([st.A.w,st.B.w].filter(x=>x!=='无'))],od=st.A.odd==='有'||st.B.odd==='有';
+ const extra=[...ws,od?'异形果':''].filter(Boolean);
+ let h='<div class="card"><h2>保底词条如下</h2>';
+ if(combos.length>1)h+=`<div class="mu">共 ${combos.length} 种可能，出其中一种：</div>`;
+ h+=combos.map((c,i)=>`<div class="strip"><span class="lb">${combos.length>1?'可能'+(i+1):'获得'}</span>${c.map(e=>pill(e,e.k)).join('')}</div>`).join('');
+ if(extra.length)h+=`<div class="strip"><span class="lb">额外</span>${extra.map(xpill).join('')}<span class="note">无保底，可能出现</span></div>`;
+ if(ups.length)h+='<div class="mu">升级提示（无保底）：</div><ul>'+ups.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>';
+ h+='<div class="btns"><button id="hit">已出</button><button class="ghost" id="miss">没出</button></div></div>';
+ out.innerHTML=h;last=rows.map(([,u])=>u.map(e=>e.label).join('/')).join(' · ');
+ document.getElementById('hit').onclick=()=>done(1);document.getElementById('miss').onclick=()=>done(0)}
+function done(hit){if(hit)rec={count:0,hist:[]};else{rec.count++;rec.hist.push(last||'')}
+ save();st={A:blank(),B:blank()};renderAll();document.getElementById('res').innerHTML=''}
+function renderAll(){renderCrop('A');renderCrop('B');renderCnt()}
+document.addEventListener('change',e=>{const d=e.target.dataset;if(!d.w)return;
+ if(d.s==='odd'||d.s==='w')st[d.w][d.s]=e.target.value;else st[d.w][d.s][d.f]=e.target.value;renderCrop(d.w)});
+window.addEventListener('load',()=>{st={A:blank(),B:blank()};load();renderAll()});
+document.getElementById('go').onclick=hybrid;
+</script>
+<script>
+// ===== 版本限定词条配置（当前版本：星奶昔 / 你好鸭 升级）=====
+// 给之后维护的人或AI：这里只放当前版本独有的词条和升级链，版本结束后整段删除即可，页面其余功能不受影响。
+// options.m = 果实/果皮可选词条，options.p = 挂饰可选词条；color 取 blue / purple / gold / rainbow / bpr(蓝紫彩)
+// fake:true = 不算数的假词条（如果券），不需要 color
+// chains = 升级链，只能逐级升（前一个 → 后一个）；同一位置低阶对上高阶时，提示"低阶有概率顶掉高阶"
+window.VERSION_CFG={
+ options:{m:[{name:'星奶昔',color:'gold'},{name:'二代星',color:'rainbow'}],
+          p:[{name:'果券',fake:true},{name:'你好鸭',color:'gold'},{name:'二代鸭',color:'rainbow'},{name:'三代鸭',color:'bpr'}]},
+ chains:[['星奶昔','二代星'],['你好鸭','二代鸭','三代鸭']]
+};
+</script>
+</body>
+</html>
