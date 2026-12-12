@@ -46,6 +46,7 @@ ul{padding-left:20px;margin:4px 0}
 .tip h3{font-size:14px;margin:12px 0 2px;color:var(--mu)}
 .tip ol,.tip ul{margin:2px 0;padding-left:22px}
 .tip li{margin:2px 0}
+.cbtns{margin-top:8px}.cbtns .small{margin-left:0;padding:6px 16px}
 .strip{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;margin:8px 0 2px;border-radius:10px;background:linear-gradient(90deg,rgba(60,90,120,.06),rgba(60,90,120,.16) 50%,rgba(60,90,120,.06))}
 .strip>.lb{font-size:13px;color:var(--mu);font-weight:600;margin-right:2px}
 .strip .pill{font-size:13px;padding:1px 10px}
@@ -126,7 +127,20 @@ function renderCnt(){const p=rec.poss,mx=Math.max(...p);let h;
  else{h=`<div>可能已连续<span class="big" style="font-size:24px">${[...p].sort((a,b)=>b-a).join(' / ')}</span>次没出四词条</div>`;
   h+=mx>=10?'<div class="warn">其中一种可能：这一次必出保底</div>':`<div class="mu">最早再没出 ${10-mx} 次后，下一次可能出保底</div>`;
   h+=`<div class="mu">${p.length>=6?'可能的进度已经很多了。':''}想确定进度的话，在最早的保底时用四个位置都有真词条的作物杂交，出了点“已出”，进度就会清零并重新确定。</div>`}
- document.getElementById('cnt').innerHTML=h}
+ h+='<div class="btns cbtns"><button type="button" class="ghost small" id="unbump">−1</button><button type="button" class="ghost small" id="bump">没出 +1</button><button type="button" class="ghost small" id="reset">已出 · 清零</button></div>';
+ document.getElementById('cnt').innerHTML=h;
+ document.getElementById('bump').onclick=bump;
+ document.getElementById('unbump').onclick=unbump;
+ const rb=document.getElementById('reset');let tm;
+ rb.onclick=()=>{if(rb.dataset.sure){clearTimeout(tm);resetCnt();return}
+  rb.dataset.sure='1';rb.textContent='再点一次确认清零';tm=setTimeout(()=>{rb.dataset.sure='';rb.textContent='已出 · 清零'},3000)}}
+// 快捷计数：不用填词条、不用点“杂交”，直接改次数（不清空下面已填的作物）
+function bump(){const p=rec.poss;let np=p.filter(n=>n<10).map(n=>n+1);if(!np.length)np=[10];
+ rec.poss=[...new Set(np)].sort((a,b)=>a-b);save();renderCnt()}
+// 点错了用：次数减 1，已经是 0 的分支无法再减，会被去掉；全是 0 时保持不变
+function unbump(){const np=rec.poss.filter(n=>n>0).map(n=>n-1);if(!np.length)return;
+ rec.poss=[...new Set(np)].sort((a,b)=>a-b);save();renderCnt()}
+function resetCnt(){rec.poss=[0];save();renderCnt()}
 function hybrid(force){const out=document.getElementById('res'),miss=[],rows=[],ups=[];
  SLOTS.forEach(([s,n,k])=>{const a=val('A',s,k),b=val('B',s,k),u=[];
   [a,b].filter(e=>e.real).forEach(e=>{if(!u.some(x=>x.label===e.label))u.push(e)});
